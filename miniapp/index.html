@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="referrer" content="no-referrer">
+  <title>Помник</title>
+  <link rel="stylesheet" href="/src/app.css">
+  <script type="module" src="/src/app.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="brand">
+        <svg aria-hidden="true" width="36" height="36" viewBox="0 0 36 36">
+          <rect width="36" height="36" rx="12" fill="currentColor"/>
+          <path d="M10 26V11h16v15M18 11v9l3-2 3 2v-9" fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Помник
+      </div>
+      <button class="link" id="lock" hidden>Заблокировать</button>
+    </header>
+    <main>
+      <section id="welcome" hidden>
+        <svg class="art" viewBox="0 0 320 152" aria-hidden="true">
+          <path d="M38 118C1 72 61 24 118 26S216 6 266 35s34 94-48 101S64 149 38 118Z" fill="var(--mist)"/>
+          <g transform="rotate(-8 131 65)">
+            <path d="M67 28h126q14 0 14 14v41q0 14-14 14h-92l-22 16V97H67q-14 0-14-14V42q0-14 14-14Z" fill="var(--paper)" stroke="var(--line)" stroke-width="1.5"/>
+            <circle cx="80" cy="52" r="10" fill="#ffb57d"/>
+            <path d="M103 49h78m-78 13h47M73 80h85" class="art-line" stroke="var(--line)"/>
+          </g>
+          <path d="M136 65h109q13 0 13 13v30q0 13-13 13h-6v15l-22-15h-81q-13 0-13-13V78q0-13 13-13Z" fill="var(--accent)"/>
+          <path d="M145 86h69m-69 15h41" class="art-line" stroke="#fff" opacity=".8"/>
+          <circle cx="242" cy="53" r="25" fill="var(--paper)" fill-opacity=".92" stroke="var(--ink)" stroke-width="5"/>
+          <path d="m260 72 18 18" class="art-line" stroke="var(--ink)"/>
+          <path d="M231 52h19" class="art-line" stroke="#ffab70"/>
+        </svg>
+        <h1 id="welcome-title">Диалоги на вашем устройстве</h1>
+        <p id="intro">Здесь хранится зашифрованная история. Помник ищет в ней ответы, пока страница открыта.</p>
+        <button id="new" class="primary" hidden>Создать защищённую базу</button>
+        <div id="phrase-box" class="paper" hidden>
+          <p>Запишите эту фразу отдельно от телефона. После закрытия она больше не появится.</p>
+          <code id="phrase"></code>
+        </div>
+        <form id="unlock" autocomplete="off" hidden>
+          <label for="key">Фраза восстановления</label>
+          <input type="password" id="key" autocomplete="off" spellcheck="false" autocapitalize="off" required maxlength="74" placeholder="p1-…">
+          <button class="primary" id="submit">Разблокировать</button>
+        </form>
+        <p class="fine" id="caution">Если очистить данные сайта, история может исчезнуть. Фраза открывает только сохранившийся файл. Не отправляйте её в чат.</p>
+      </section>
+      <div id="notice" role="status" aria-live="polite">Проверяю хранилище…</div>
+      <section id="review" hidden>
+        <small>Выборочные сообщения</small>
+        <h1 id="review-title"></h1>
+        <p>Сверьте авторов. Снимите отметки с лишних сообщений и укажите, какие реплики отвечают друг другу.</p>
+        <form id="selection">
+          <div id="messages"></div>
+          <div class="actions">
+            <button type="submit" class="primary" id="save">Сохранить</button>
+            <button type="button" class="link" id="discard">Отменить подборку</button>
+          </div>
+        </form>
+      </section>
+      <section id="dashboard" hidden>
+        <h1>Мои диалоги</h1>
+        <div id="dialogs"></div>
+        <details>
+          <summary>Хранение и восстановление</summary>
+          <p>Содержимое базы зашифровано на этом устройстве. Сервер хранит только очередь заданий и привязки. Для восстановления очереди понадобится ID базы.</p>
+          <code id="database-id"></code>
+        </details>
+      </section>
+      <noscript>Для поиска в Помнике нужно включить JavaScript.</noscript>
+    </main>
+  </div>
+</body>
+</html>

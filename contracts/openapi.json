@@ -1,0 +1,623 @@
+{
+  "openapi": "3.1.1",
+  "info": {"title": "Помник · обмен с мини-приложением", "version": "1.0.0"},
+  "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
+  "servers": [{"url": "https://pomnik.invalid"}],
+  "security": [{"TelegramInitData": []}],
+  "x-max-body-bytes": 262144,
+  "paths": {
+    "/v1/jobs/claim": {
+      "post": {
+        "operationId": "claim",
+        "summary": "Взять задание для открытой локальной базы",
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Claim"}}}},
+        "responses": {
+          "200": {
+            "description": "Задание выдано на 60 секунд",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Job"}}}
+          },
+          "204": {"description": "Готовых заданий нет"},
+          "400": {"$ref": "#/components/responses/E400"},
+          "401": {"$ref": "#/components/responses/E401"},
+          "403": {"$ref": "#/components/responses/E403"},
+          "409": {"$ref": "#/components/responses/E409"},
+          "413": {"$ref": "#/components/responses/E413"},
+          "415": {"$ref": "#/components/responses/E415"},
+          "422": {"$ref": "#/components/responses/E422"},
+          "429": {"$ref": "#/components/responses/E429"},
+          "503": {"$ref": "#/components/responses/E503"}
+        }
+      }
+    },
+    "/v1/jobs/report": {
+      "post": {
+        "operationId": "report",
+        "summary": "Подтвердить запись, передать прогресс, результат или отказ",
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Report"}}}},
+        "responses": {
+          "204": {"description": "Результат принят или уже принят для этой попытки"},
+          "400": {"$ref": "#/components/responses/E400"},
+          "401": {"$ref": "#/components/responses/E401"},
+          "403": {"$ref": "#/components/responses/E403"},
+          "409": {"$ref": "#/components/responses/E409"},
+          "410": {"$ref": "#/components/responses/E410"},
+          "413": {"$ref": "#/components/responses/E413"},
+          "415": {"$ref": "#/components/responses/E415"},
+          "422": {"$ref": "#/components/responses/E422"},
+          "429": {"$ref": "#/components/responses/E429"},
+          "503": {"$ref": "#/components/responses/E503"}
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "TelegramInitData": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Telegram-Init-Data",
+        "description": "Исходная строка Telegram.WebApp.initData, максимум 8192 байта. Проверка подписи, auth_date и владельца обязательна."
+      }
+    },
+    "responses": {
+      "E400": {
+        "description": "Нарушена кодировка или синтаксис JSON, повтор ключа",
+        "content": {
+          "application/json": {
+            "schema": {
+              "allOf": [
+                {"$ref": "#/components/schemas/HttpError"},
+                {"properties": {"error": {"type": "string", "enum": ["bad_json"]}}}
+              ]
+            },
+            "example": {"v": 1, "error": "bad_json"}
+          }
+        }
+      },
+      "E401": {
+        "description": "Недействительные или устаревшие данные Telegram",
+        "content": {
+          "application/json": {
+            "schema": {
+              "allOf": [
+                {"$ref": "#/components/schemas/HttpError"},
+                {"properties": {"error": {"type": "string", "enum": ["unauthorized"]}}}
+              ]
+            },
+            "example": {"v": 1, "error": "unauthorized"}
+          }
+        }
+      },
+      "E403": {
+        "description": "Запрос другого пользователя",
+        "content": {
+          "application/json": {
+            "schema": {
+              "allOf": [
+                {"$ref": "#/components/schemas/HttpError"},
+                {"properties": {"error": {"type": "string", "enum": ["forbidden"]}}}
+              ]
+            },
+            "example": {"v": 1, "error": "forbidden"}
+          }
+        }
+      },
+      "E409": {
+        "description": "Конфликт базы, попытки или типа результата",
+        "content": {
+          "application/json": {
+            "schema": {
+              "allOf": [
+                {"$ref": "#/components/schemas/HttpError"},
+                {
+                  "properties": {"error": {"type": "string", "enum": ["db_mismatch", "stale_attempt", "wrong_result"]}}
+                }
+              ]
+            },
+            "example": {"v": 1, "error": "db_mismatch"}
+          }
+        }
+      },
+      "E410": {
+        "description": "Задание отменено, неизвестно или просрочено",
+        "content": {
+          "application/json": {
+            "schema": {
+              "allOf": [
+                {"$ref": "#/components/schemas/HttpError"},
+                {"properties": {"error": {"type": "string", "enum": ["job_gone"]}}}
+              ]
+            },
+            "example": {"v": 1, "error": "job_gone"}
+          }
+        }
+      },
+      "E413": {
+        "description": "Превышен размер тела запроса",
+        "content": {
+          "application/json": {
+            "schema": {
+              "allOf": [
+                {"$ref": "#/components/schemas/HttpError"},
+                {"properties": {"error": {"type": "string", "enum": ["too_large"]}}}
+              ]
+            },
+            "example": {"v": 1, "error": "too_large"}
+          }
+        }
+      },
+      "E415": {
+        "description": "Нужен application/json в UTF-8 без сжатия",
+        "content": {
+          "application/json": {
+            "schema": {
+              "allOf": [
+                {"$ref": "#/components/schemas/HttpError"},
+                {"properties": {"error": {"type": "string", "enum": ["bad_media_type"]}}}
+              ]
+            },
+            "example": {"v": 1, "error": "bad_media_type"}
+          }
+        }
+      },
+      "E422": {
+        "description": "Недопустимые поля или значения",
+        "content": {
+          "application/json": {
+            "schema": {
+              "allOf": [
+                {"$ref": "#/components/schemas/HttpError"},
+                {"properties": {"error": {"type": "string", "enum": ["invalid_payload"]}}}
+              ]
+            },
+            "example": {"v": 1, "error": "invalid_payload"}
+          }
+        }
+      },
+      "E429": {
+        "description": "Слишком частые запросы",
+        "content": {
+          "application/json": {
+            "schema": {
+              "allOf": [
+                {"$ref": "#/components/schemas/HttpError"},
+                {"properties": {"error": {"type": "string", "enum": ["rate_limited"]}}}
+              ]
+            },
+            "example": {"v": 1, "error": "rate_limited"}
+          }
+        },
+        "headers": {
+          "Retry-After": {
+            "required": true,
+            "description": "Секунды до следующего запроса",
+            "schema": {"type": "integer", "minimum": 1, "maximum": 60}
+          }
+        }
+      },
+      "E503": {
+        "description": "Очередь недоступна",
+        "content": {
+          "application/json": {
+            "schema": {
+              "allOf": [
+                {"$ref": "#/components/schemas/HttpError"},
+                {"properties": {"error": {"type": "string", "enum": ["unavailable"]}}}
+              ]
+            },
+            "example": {"v": 1, "error": "unavailable"}
+          }
+        },
+        "headers": {
+          "Retry-After": {
+            "required": true,
+            "description": "Секунды до следующего запроса",
+            "schema": {"type": "integer", "minimum": 1, "maximum": 60}
+          }
+        }
+      }
+    },
+    "schemas": {
+      "DatabaseId": {"type": "string", "minLength": 1, "maxLength": 34, "pattern": "^b_[0-9a-f]{32}$"},
+      "JobId": {"type": "string", "minLength": 1, "maxLength": 66, "pattern": "^j_[a-zA-Z0-9_-]{1,64}$"},
+      "DialogId": {"type": "string", "minLength": 1, "maxLength": 66, "pattern": "^d_[a-zA-Z0-9_-]{1,64}$"},
+      "TelegramId": {"type": "integer", "minimum": 1, "maximum": 4503599627370495},
+      "Day": {"type": "string", "format": "date", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+      "UtcTime": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+      },
+      "Period": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["date_from", "date_to", "time_zone"],
+        "properties": {
+          "date_from": {"$ref": "#/components/schemas/Day"},
+          "date_to": {"$ref": "#/components/schemas/Day"},
+          "time_zone": {"type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[A-Za-z0-9_+/-]+$", "format": "iana-zone"}
+        }
+      },
+      "Claim": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["v", "db_id"],
+        "properties": {"v": {"const": 1}, "db_id": {"$ref": "#/components/schemas/DatabaseId"}}
+      },
+      "Report": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["v", "db_id", "result"],
+        "properties": {
+          "v": {"const": 1},
+          "db_id": {"$ref": "#/components/schemas/DatabaseId"},
+          "result": {"$ref": "#/components/schemas/Result"}
+        }
+      },
+      "Job": {
+        "oneOf": [
+          {"$ref": "#/components/schemas/ImportJob"},
+          {"$ref": "#/components/schemas/SaveForwardsJob"},
+          {"$ref": "#/components/schemas/ResumeJob"},
+          {"$ref": "#/components/schemas/DialogsJob"},
+          {"$ref": "#/components/schemas/SearchJob"},
+          {"$ref": "#/components/schemas/DeleteJob"}
+        ]
+      },
+      "ImportJob": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["v", "job_id", "attempt", "command", "user_id", "period"],
+        "properties": {
+          "v": {"const": 1},
+          "job_id": {"$ref": "#/components/schemas/JobId"},
+          "attempt": {"type": "integer", "minimum": 1, "maximum": 2147483647},
+          "command": {"const": "import"},
+          "user_id": {"$ref": "#/components/schemas/TelegramId"},
+          "period": {"$ref": "#/components/schemas/Period"}
+        }
+      },
+      "SaveForwardsJob": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["v", "job_id", "attempt", "command", "user_id", "bot_chat_id", "title", "messages"],
+        "properties": {
+          "v": {"const": 1},
+          "job_id": {"$ref": "#/components/schemas/JobId"},
+          "attempt": {"type": "integer", "minimum": 1, "maximum": 2147483647},
+          "command": {"const": "save_forwards"},
+          "user_id": {"$ref": "#/components/schemas/TelegramId"},
+          "bot_chat_id": {"$ref": "#/components/schemas/TelegramId"},
+          "title": {"type": "string", "minLength": 1, "maxLength": 128, "pattern": "\\S"},
+          "messages": {"type": "array", "items": {"$ref": "#/components/schemas/Forward"}, "minItems": 1, "maxItems": 10}
+        }
+      },
+      "Forward": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["bot_message_id", "at", "text", "origin", "author_id"],
+            "properties": {
+              "bot_message_id": {"$ref": "#/components/schemas/TelegramId"},
+              "at": {"$ref": "#/components/schemas/UtcTime"},
+              "text": {"type": "string", "minLength": 1, "maxLength": 4096, "pattern": "\\S"},
+              "origin": {"const": "user"},
+              "author_id": {"$ref": "#/components/schemas/TelegramId"}
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["bot_message_id", "at", "text", "origin"],
+            "properties": {
+              "bot_message_id": {"$ref": "#/components/schemas/TelegramId"},
+              "at": {"$ref": "#/components/schemas/UtcTime"},
+              "text": {"type": "string", "minLength": 1, "maxLength": 4096, "pattern": "\\S"},
+              "origin": {"const": "hidden_user"}
+            }
+          }
+        ]
+      },
+      "ResumeJob": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["v", "job_id", "attempt", "command", "dialog", "import_id"],
+        "properties": {
+          "v": {"const": 1},
+          "job_id": {"$ref": "#/components/schemas/JobId"},
+          "attempt": {"type": "integer", "minimum": 1, "maximum": 2147483647},
+          "command": {"const": "resume"},
+          "dialog": {"$ref": "#/components/schemas/DialogId"},
+          "import_id": {"$ref": "#/components/schemas/JobId"}
+        }
+      },
+      "DialogsJob": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["v", "job_id", "attempt", "command"],
+        "properties": {
+          "v": {"const": 1},
+          "job_id": {"$ref": "#/components/schemas/JobId"},
+          "attempt": {"type": "integer", "minimum": 1, "maximum": 2147483647},
+          "command": {"const": "dialogs"}
+        }
+      },
+      "SearchJob": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["v", "job_id", "attempt", "command", "scope", "query"],
+        "properties": {
+          "v": {"const": 1},
+          "job_id": {"$ref": "#/components/schemas/JobId"},
+          "attempt": {"type": "integer", "minimum": 1, "maximum": 2147483647},
+          "command": {"const": "search"},
+          "scope": {"oneOf": [{"$ref": "#/components/schemas/DialogId"}, {"const": "all"}]},
+          "query": {"type": "string", "minLength": 1, "maxLength": 1024, "pattern": "\\S"}
+        }
+      },
+      "DeleteJob": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["v", "job_id", "attempt", "command", "dialog", "cancelled_import_ids"],
+        "properties": {
+          "v": {"const": 1},
+          "job_id": {"$ref": "#/components/schemas/JobId"},
+          "attempt": {"type": "integer", "minimum": 1, "maximum": 2147483647},
+          "command": {"const": "delete"},
+          "dialog": {"$ref": "#/components/schemas/DialogId"},
+          "cancelled_import_ids": {
+            "type": "array",
+            "items": {"$ref": "#/components/schemas/JobId"},
+            "minItems": 0,
+            "maxItems": 100,
+            "uniqueItems": true
+          }
+        }
+      },
+      "Result": {
+        "oneOf": [
+          {"$ref": "#/components/schemas/ImportResult"},
+          {"$ref": "#/components/schemas/SaveForwardsResult"},
+          {"$ref": "#/components/schemas/DialogsResult"},
+          {"$ref": "#/components/schemas/SearchResult"},
+          {"$ref": "#/components/schemas/DeleteResult"},
+          {"$ref": "#/components/schemas/Progress"},
+          {"$ref": "#/components/schemas/Failure"}
+        ]
+      },
+      "ImportResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["v", "job_id", "attempt", "status", "dialog", "import_id", "saved", "skipped", "last_import_at", "period"],
+        "properties": {
+          "v": {"const": 1},
+          "job_id": {"$ref": "#/components/schemas/JobId"},
+          "attempt": {"type": "integer", "minimum": 1, "maximum": 2147483647},
+          "status": {"const": "ok"},
+          "dialog": {"$ref": "#/components/schemas/DialogId"},
+          "import_id": {"$ref": "#/components/schemas/JobId"},
+          "saved": {"type": "integer", "minimum": 0, "maximum": 2147483647},
+          "skipped": {"type": "integer", "minimum": 0, "maximum": 2147483647},
+          "last_import_at": {"$ref": "#/components/schemas/UtcTime"},
+          "period": {"$ref": "#/components/schemas/Period"}
+        }
+      },
+      "SaveForwardsResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "v",
+          "job_id",
+          "attempt",
+          "status",
+          "dialog",
+          "import_id",
+          "saved",
+          "skipped",
+          "last_import_at",
+          "selective"
+        ],
+        "properties": {
+          "v": {"const": 1},
+          "job_id": {"$ref": "#/components/schemas/JobId"},
+          "attempt": {"type": "integer", "minimum": 1, "maximum": 2147483647},
+          "status": {"const": "ok"},
+          "dialog": {"$ref": "#/components/schemas/DialogId"},
+          "import_id": {"$ref": "#/components/schemas/JobId"},
+          "saved": {"type": "integer", "minimum": 0, "maximum": 2147483647},
+          "skipped": {"type": "integer", "minimum": 0, "maximum": 2147483647},
+          "last_import_at": {"$ref": "#/components/schemas/UtcTime"},
+          "selective": {"const": true}
+        }
+      },
+      "DialogsResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["v", "job_id", "attempt", "status", "dialogs"],
+        "properties": {
+          "v": {"const": 1},
+          "job_id": {"$ref": "#/components/schemas/JobId"},
+          "attempt": {"type": "integer", "minimum": 1, "maximum": 2147483647},
+          "status": {"const": "ok"},
+          "dialogs": {"type": "array", "items": {"$ref": "#/components/schemas/Dialog"}, "minItems": 0, "maxItems": 50}
+        }
+      },
+      "Dialog": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["dialog", "user_id", "title", "periods", "has_forwards", "interrupted"],
+        "properties": {
+          "dialog": {"$ref": "#/components/schemas/DialogId"},
+          "user_id": {"$ref": "#/components/schemas/TelegramId"},
+          "title": {"type": "string", "minLength": 1, "maxLength": 128, "pattern": "\\S"},
+          "periods": {"type": "array", "items": {"$ref": "#/components/schemas/Period"}, "minItems": 0, "maxItems": 50},
+          "has_forwards": {"type": "boolean"},
+          "last_import_at": {"$ref": "#/components/schemas/UtcTime"},
+          "interrupted": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["import_id", "period"],
+              "properties": {
+                "import_id": {"$ref": "#/components/schemas/JobId"},
+                "period": {"$ref": "#/components/schemas/Period"}
+              }
+            },
+            "minItems": 0,
+            "maxItems": 10
+          }
+        }
+      },
+      "SearchResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["v", "job_id", "attempt", "status", "hits"],
+        "properties": {
+          "v": {"const": 1},
+          "job_id": {"$ref": "#/components/schemas/JobId"},
+          "attempt": {"type": "integer", "minimum": 1, "maximum": 2147483647},
+          "status": {"const": "ok"},
+          "hits": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {"$ref": "#/components/schemas/QuestionHit"},
+                {"$ref": "#/components/schemas/AnswerHit"},
+                {"$ref": "#/components/schemas/TopicHit"}
+              ]
+            },
+            "minItems": 0,
+            "maxItems": 3
+          },
+          "fallback": {"const": "lexical"},
+          "incomplete_dialogs": {"type": "integer", "minimum": 1, "maximum": 50}
+        }
+      },
+      "Quote": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["source", "author", "at", "text"],
+        "properties": {
+          "source": {"type": "string", "enum": ["history", "forwards"]},
+          "author": {"type": "string", "minLength": 1, "maxLength": 128, "pattern": "\\S"},
+          "at": {"$ref": "#/components/schemas/UtcTime"},
+          "text": {"type": "string", "minLength": 1, "maxLength": 4096, "pattern": "\\S"}
+        }
+      },
+      "QuestionHit": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["dialog", "title", "last_import_at", "question", "answers"],
+        "properties": {
+          "dialog": {"$ref": "#/components/schemas/DialogId"},
+          "title": {"type": "string", "minLength": 1, "maxLength": 128, "pattern": "\\S"},
+          "last_import_at": {"$ref": "#/components/schemas/UtcTime"},
+          "question": {"$ref": "#/components/schemas/Quote"},
+          "answers": {"type": "array", "items": {"$ref": "#/components/schemas/Quote"}, "minItems": 0, "maxItems": 2}
+        }
+      },
+      "AnswerHit": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["dialog", "title", "last_import_at", "answers"],
+        "properties": {
+          "dialog": {"$ref": "#/components/schemas/DialogId"},
+          "title": {"type": "string", "minLength": 1, "maxLength": 128, "pattern": "\\S"},
+          "last_import_at": {"$ref": "#/components/schemas/UtcTime"},
+          "answers": {"type": "array", "items": {"$ref": "#/components/schemas/Quote"}, "minItems": 1, "maxItems": 2}
+        }
+      },
+      "TopicHit": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["dialog", "title", "last_import_at", "topic", "answers"],
+        "properties": {
+          "dialog": {"$ref": "#/components/schemas/DialogId"},
+          "title": {"type": "string", "minLength": 1, "maxLength": 128, "pattern": "\\S"},
+          "last_import_at": {"$ref": "#/components/schemas/UtcTime"},
+          "topic": {"$ref": "#/components/schemas/Quote"},
+          "answers": {"type": "array", "items": {"$ref": "#/components/schemas/Quote"}, "minItems": 0, "maxItems": 0}
+        }
+      },
+      "DeleteResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["v", "job_id", "attempt", "status", "deleted"],
+        "properties": {
+          "v": {"const": 1},
+          "job_id": {"$ref": "#/components/schemas/JobId"},
+          "attempt": {"type": "integer", "minimum": 1, "maximum": 2147483647},
+          "status": {"const": "ok"},
+          "deleted": {"$ref": "#/components/schemas/DialogId"}
+        }
+      },
+      "Progress": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["v", "job_id", "attempt", "status", "dialog", "import_id", "saved", "skipped"],
+        "properties": {
+          "v": {"const": 1},
+          "job_id": {"$ref": "#/components/schemas/JobId"},
+          "attempt": {"type": "integer", "minimum": 1, "maximum": 2147483647},
+          "status": {"const": "progress"},
+          "dialog": {"$ref": "#/components/schemas/DialogId"},
+          "import_id": {"$ref": "#/components/schemas/JobId"},
+          "saved": {"type": "integer", "minimum": 0, "maximum": 2147483647},
+          "skipped": {"type": "integer", "minimum": 0, "maximum": 2147483647}
+        }
+      },
+      "Failure": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["v", "job_id", "attempt", "status", "error"],
+        "properties": {
+          "v": {"const": 1},
+          "job_id": {"$ref": "#/components/schemas/JobId"},
+          "attempt": {"type": "integer", "minimum": 1, "maximum": 2147483647},
+          "status": {"const": "error"},
+          "error": {
+            "type": "string",
+            "enum": [
+              "scope_gone",
+              "import_gone",
+              "import_incomplete",
+              "db_unavailable",
+              "db_corrupt",
+              "storage_full",
+              "source_unavailable",
+              "cancelled",
+              "result_too_large"
+            ]
+          }
+        }
+      },
+      "HttpError": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["v", "error"],
+        "properties": {
+          "v": {"const": 1},
+          "error": {
+            "type": "string",
+            "enum": [
+              "bad_json",
+              "unauthorized",
+              "forbidden",
+              "db_mismatch",
+              "stale_attempt",
+              "wrong_result",
+              "job_gone",
+              "too_large",
+              "bad_media_type",
+              "invalid_payload",
+              "rate_limited",
+              "unavailable"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

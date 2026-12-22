@@ -1,0 +1,72 @@
+* { box-sizing: border-box }
+:root {
+  --bg: #f5f7f4;
+  --paper: #fff;
+  --ink: #172f32;
+  --muted: #526669;
+  --line: #d3e1dc;
+  --accent: #007360;
+  --button: #006d5c;
+  --mist: #dff1e9;
+  --warning: #8b3f0e;
+  --peach: #fff0dc;
+  font: 16px/1.48 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #101b1e;
+    --paper: #1b2b30;
+    --ink: #f0f8f6;
+    --muted: #b4c6c5;
+    --line: #425558;
+    --accent: #62ddbe;
+    --button: #007561;
+    --mist: #153b36;
+    --warning: #ffce95;
+    --peach: #4a2d18;
+  }
+}
+[hidden] { display: none !important }
+body, h1, h2, p { margin: 0 }
+body { overflow-wrap: anywhere }
+.shell { padding: calc(env(safe-area-inset-top) + 16px) 20px calc(env(safe-area-inset-bottom) + 24px); max-width: 540px; margin: auto }
+header, .brand, .message label { display: flex; align-items: center }
+header { justify-content: space-between; gap: 12px; min-height: 46px; margin-bottom: 24px }
+.brand { gap: 10px; font-size: 21px; font-weight: 750; letter-spacing: -.5px }
+.brand svg { color: var(--button) }
+.art { width: min(100%, 340px); display: block; margin: 2vh auto 20px }
+.art-line { stroke-width: 6; fill: none; stroke-linecap: round }
+h1 { font-size: clamp(24px, 6.7vw, 30px); line-height: 1.16; letter-spacing: -.75px; margin: 12px 0 }
+h2 { font-size: 19px; line-height: 1.3; letter-spacing: -.3px }
+p { color: var(--muted); margin: 10px 0 }
+.fine { font-size: 14px; line-height: 1.46 }
+#caution { margin-top: 20px }
+.paper, #notice, details { padding: 16px; border-radius: 18px; margin: 14px 0 }
+.paper, details { background: var(--paper); border: 1px solid var(--line) }
+.paper details { border: 0; border-top: 1px solid var(--line); margin: 12px 0 0; padding: 12px 0 0; border-radius: 0 }
+summary { font-weight: 600; cursor: pointer; font-size: 15px }
+#notice, small, code { color: var(--accent); background: var(--mist) }
+#notice { font-weight: 550; font-size: 15px; margin-bottom: 22px }
+#notice.warn, .duplicate { color: var(--warning); background: var(--peach) }
+small { display: inline-block; font-weight: 600; font-size: 13px; padding: 4px 10px; border-radius: 8px; margin: 6px 0 }
+code { display: block; border-radius: 10px; padding: 12px; font-size: 15px; line-height: 1.6 }
+button, input, select { font: inherit; border: 0; border-radius: 14px; min-height: 48px; color: inherit; background: transparent }
+button { font-weight: 650; cursor: pointer; padding: 10px 12px; touch-action: manipulation }
+button:active { opacity: .8 }
+button:disabled { opacity: .55; cursor: default }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px }
+.primary { display: block; width: 100%; color: #fff; background: var(--button); margin-top: 20px; min-height: 52px }
+.link { font-size: 15px; color: var(--accent); padding-inline: 0 }
+form > label { display: block; font-size: 14px; font-weight: 600; margin-top: 20px }
+input[type=password], select { width: 100%; border: 1px solid var(--line); background: var(--paper); padding: 10px 12px; margin-top: 6px }
+input[type=checkbox] { width: 22px; height: 22px; min-height: 0; margin: 0 10px 0 0; accent-color: var(--button); flex-shrink: 0 }
+.message label { min-height: 38px; cursor: pointer }
+.message .body { white-space: pre-wrap; color: var(--ink); margin: 4px 0 10px }
+.message.excluded { background: transparent }
+.excluded .body { opacity: .55 }
+.actions { background: var(--bg); position: sticky; bottom: 0; padding: 12px 0 env(safe-area-inset-bottom); text-align: center }
+.actions .primary { margin: 0 }
+@media (max-height: 680px) { .art { max-height: 100px; margin: 0 auto 8px } header { margin-bottom: 12px } }
+@media (max-width: 350px) { .shell { padding-inline: 14px } .brand { font-size: 18px; gap: 6px } .link { font-size: 14px } }

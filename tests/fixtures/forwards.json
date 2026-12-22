@@ -1,0 +1,43 @@
+{
+  "synthetic": true,
+  "owner_id": 1001,
+  "bot_chat_id": 1001,
+  "selected_dialog": {"user_id": 2001, "title": "Лена"},
+  "messages": [
+    {
+      "message_id": 801, "date": 1757505501,
+      "forward_origin": {"type": "user", "date": 1738368000, "sender_user": {"id": 1001, "is_bot": false, "first_name": "Я"}},
+      "text": "Какой город ты считаешь родным?"
+    },
+    {
+      "message_id": 802, "date": 1757505502,
+      "forward_origin": {"type": "user", "date": 1738368018, "sender_user": {"id": 2001, "is_bot": false, "first_name": "Лена"}},
+      "text": "Я из Пермского края."
+    },
+    {
+      "message_id": 803, "date": 1757505503,
+      "forward_origin": {"type": "user", "date": 1738368024, "sender_user": {"id": 2001, "is_bot": false, "first_name": "Лена"}},
+      "text": "Из Кунгура."
+    },
+    {
+      "message_id": 804, "date": 1757505504,
+      "forward_origin": {"type": "user", "date": 1738368024, "sender_user": {"id": 2001, "is_bot": false, "first_name": "Лена"}},
+      "text": "Из Кунгура."
+    },
+    {
+      "message_id": 805, "date": 1757505505,
+      "forward_origin": {"type": "hidden_user", "date": 1740787199, "sender_user_name": "Скрытый автор"},
+      "text": "Я училась в Томске."
+    },
+    {
+      "message_id": 806, "date": 1757505506,
+      "forward_origin": {"type": "user", "date": 1739455200, "sender_user": {"id": 2001, "is_bot": false, "first_name": "Лена"}},
+      "photo": [{"file_id": "synthetic", "file_unique_id": "fixture", "width": 1, "height": 1}],
+      "caption": "Подпись к фотографии"
+    },
+    {
+      "message_id": 807, "date": 1757505507,
+      "text": "Обычное сообщение без данных о пересылке."
+    }
+  ]
+}

@@ -1,0 +1,208 @@
+{
+  "import": {
+    "job": {
+      "v": 1,
+      "job_id": "j_11",
+      "attempt": 1,
+      "command": "import",
+      "user_id": 2001,
+      "period": {
+        "date_from": "2025-02-01",
+        "date_to": "2025-02-28",
+        "time_zone": "UTC"
+      }
+    },
+    "result": {
+      "v": 1,
+      "job_id": "j_11",
+      "attempt": 1,
+      "status": "ok",
+      "dialog": "d_7f",
+      "import_id": "j_11",
+      "saved": 8,
+      "skipped": 6,
+      "period": {
+        "date_from": "2025-02-01",
+        "date_to": "2025-02-28",
+        "time_zone": "UTC"
+      },
+      "last_import_at": "2025-09-10T12:00:00Z"
+    }
+  },
+  "save_forwards": {
+    "job": {
+      "v": 1,
+      "job_id": "j_12",
+      "attempt": 1,
+      "command": "save_forwards",
+      "user_id": 2001,
+      "bot_chat_id": 1001,
+      "title": "Лена",
+      "messages": [
+        {
+          "bot_message_id": 801,
+          "origin": "user",
+          "at": "2025-02-01T00:00:00Z",
+          "text": "Какой город ты считаешь родным?",
+          "author_id": 1001
+        },
+        {
+          "bot_message_id": 802,
+          "origin": "user",
+          "at": "2025-02-01T00:00:18Z",
+          "text": "Я из Пермского края.",
+          "author_id": 2001
+        },
+        {
+          "bot_message_id": 803,
+          "origin": "user",
+          "at": "2025-02-01T00:00:24Z",
+          "text": "Из Кунгура.",
+          "author_id": 2001
+        },
+        {
+          "bot_message_id": 804,
+          "origin": "user",
+          "at": "2025-02-01T00:00:24Z",
+          "text": "Из Кунгура.",
+          "author_id": 2001
+        },
+        {
+          "bot_message_id": 805,
+          "origin": "hidden_user",
+          "at": "2025-02-28T23:59:59Z",
+          "text": "Я училась в Томске."
+        }
+      ]
+    },
+    "result": {
+      "v": 1,
+      "job_id": "j_12",
+      "attempt": 1,
+      "status": "ok",
+      "dialog": "d_7f",
+      "import_id": "j_12",
+      "saved": 4,
+      "skipped": 1,
+      "selective": true,
+      "last_import_at": "2025-09-10T12:00:00Z"
+    }
+  },
+  "resume": {
+    "job": {
+      "v": 1,
+      "job_id": "j_13",
+      "attempt": 1,
+      "command": "resume",
+      "dialog": "d_7f",
+      "import_id": "j_11"
+    },
+    "result": {
+      "v": 1,
+      "job_id": "j_13",
+      "attempt": 1,
+      "status": "ok",
+      "dialog": "d_7f",
+      "import_id": "j_11",
+      "saved": 8,
+      "skipped": 6,
+      "period": {
+        "date_from": "2025-02-01",
+        "date_to": "2025-02-28",
+        "time_zone": "UTC"
+      },
+      "last_import_at": "2025-09-10T12:00:00Z"
+    }
+  },
+  "dialogs": {
+    "job": {
+      "v": 1,
+      "job_id": "j_14",
+      "attempt": 1,
+      "command": "dialogs"
+    },
+    "result": {
+      "v": 1,
+      "job_id": "j_14",
+      "attempt": 1,
+      "status": "ok",
+      "dialogs": [
+        {
+          "dialog": "d_7f",
+          "user_id": 2001,
+          "title": "Лена",
+          "periods": [
+            {
+              "date_from": "2025-02-01",
+              "date_to": "2025-02-28",
+              "time_zone": "UTC"
+            }
+          ],
+          "has_forwards": false,
+          "last_import_at": "2025-09-10T12:00:00Z",
+          "interrupted": []
+        }
+      ]
+    }
+  },
+  "search": {
+    "job": {
+      "v": 1,
+      "job_id": "j_42",
+      "attempt": 1,
+      "command": "search",
+      "scope": "d_7f",
+      "query": "Мы уже обсуждали, откуда Лена?"
+    },
+    "result": {
+      "v": 1,
+      "job_id": "j_42",
+      "attempt": 1,
+      "status": "ok",
+      "hits": [
+        {
+          "dialog": "d_7f",
+          "title": "Лена",
+          "last_import_at": "2025-09-10T12:00:00Z",
+          "question": {
+            "source": "history",
+            "author": "Я",
+            "at": "2025-02-01T00:00:00Z",
+            "text": "Какой город ты считаешь родным?"
+          },
+          "answers": [
+            {
+              "source": "history",
+              "author": "Лена",
+              "at": "2025-02-01T00:00:18Z",
+              "text": "Я из Пермского края."
+            },
+            {
+              "source": "history",
+              "author": "Лена",
+              "at": "2025-02-01T00:00:24Z",
+              "text": "Из Кунгура."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "delete": {
+    "job": {
+      "v": 1,
+      "job_id": "j_15",
+      "attempt": 1,
+      "command": "delete",
+      "dialog": "d_7f",
+      "cancelled_import_ids": ["j_12"]
+    },
+    "result": {
+      "v": 1,
+      "job_id": "j_15",
+      "attempt": 1,
+      "status": "ok",
+      "deleted": "d_7f"
+    }
+  }
+}
